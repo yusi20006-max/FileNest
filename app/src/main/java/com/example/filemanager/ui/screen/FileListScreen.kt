@@ -6,6 +6,11 @@ import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -74,6 +79,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -159,11 +165,19 @@ fun FileListScreen(
         }
     ) {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             if (state.selection.isNotEmpty()) {
                 SelectionTopBar(state.selection.size, state.selection.firstOrNull(), vm) { dialog = it }
             } else {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                        actionIconContentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, "منو")
@@ -631,110 +645,120 @@ private fun RootPanel(
     onRemoveFavorite: (Favorite) -> Unit,
     onOpenSaf: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize()) {
-        Card(Modifier.fillMaxWidth().padding(12.dp)) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    stringResource(R.string.tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+    ) {
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                .background(Brush.linearGradient(listOf(
+                    androidx.compose.ui.graphics.Color(0xFF10265A),
+                    androidx.compose.ui.graphics.Color(0xFF07132B),
+                    androidx.compose.ui.graphics.Color(0xFF050A16)
+                ))).padding(20.dp)
+        ) {
+            Column {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium,
+                    color = androidx.compose.ui.graphics.Color(0xFFEFF4FF))
+                Spacer(Modifier.height(4.dp))
+                Text("فایل‌هایتان، مرتب و همیشه در دسترس", style = MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.ui.graphics.Color(0xFFB7C9E8))
+                Spacer(Modifier.height(18.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DashboardMetric("${roots.size}", "حافظه")
+                    Spacer(Modifier.width(22.dp))
+                    DashboardMetric("${favorites.size}", "نشان")
+                    Spacer(Modifier.width(22.dp))
+                    DashboardMetric("${recent.size}", "اخیر")
+                }
             }
         }
-        favorites.forEach { fav ->
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                onClick = { onOpenFavorite(fav) }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.Star,
-                        null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(fav.label, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            fav.path,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
+        Spacer(Modifier.height(24.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("دسترسی سریع", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.weight(1f))
+            Text("${roots.size} حافظه در دسترس", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(10.dp))
+        roots.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth()) {
+                pair.forEach { root ->
+                    Card(onClick = { onOpenRoot(root) },
+                        modifier = Modifier.weight(1f).padding(end = 6.dp, bottom = 10.dp)) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(root.label, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                                Text(root.directory.absolutePath, style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
+                        }
                     }
-                    IconButton(onClick = { onRemoveFavorite(fav) }) {
-                        Icon(Icons.Default.Close, "حذف نشان")
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        OutlinedButton(onClick = onOpenSaf, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Icon(Icons.Default.Folder, null)
+            Spacer(Modifier.width(8.dp))
+            Text("افزودن پوشه از حافظه")
+        }
+        if (favorites.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            Text("علاقه‌مندی‌ها", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            favorites.forEach { fav ->
+                Card(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), onClick = { onOpenFavorite(fav) }) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Star, null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(fav.label, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                            Text(fav.path, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        }
+                        IconButton(onClick = { onRemoveFavorite(fav) }) { Icon(Icons.Default.Close, "حذف نشان") }
                     }
                 }
             }
         }
         if (recent.isNotEmpty()) {
-            Text(
-                "آخرین فایل‌ها",
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp)
-            )
+            Spacer(Modifier.height(18.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("فایل‌های اخیر", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onClearRecent) { Text("پاک کردن") }
+            }
             recent.take(6).forEach { item ->
                 val file = File(item.path)
                 if (file.exists()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                        onClick = { onOpenRecent(item.path) }
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            FileIcon(MimeTypes.kind(file.name), Modifier.padding(8.dp))
+                    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), onClick = { onOpenRecent(item.path) }) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            FileIcon(MimeTypes.kind(file.name), Modifier.size(40.dp))
+                            Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(file.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                                Text(
-                                    file.parent ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 1,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Text(file.parent ?: "", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
+                            Icon(Icons.Default.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
-            TextButton(onClick = onClearRecent) { Text("پاک کردن تاریخچه") }
         }
-        OutlinedButton(
-            onClick = onOpenSaf,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-        ) {
-            Icon(Icons.Default.Folder, null)
-            Spacer(Modifier.width(8.dp))
-            Text("انتخاب پوشه از حافظه (سیستم فایل‌انتخابگر)")
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(8.dp)
-        ) {
-            items(roots) { root ->
-                Card(
-                    onClick = { onOpenRoot(root) },
-                    modifier = Modifier.padding(10.dp)
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Icon(
-                            Icons.Default.Folder,
-                            null,
-                            tint = androidx.compose.ui.graphics.Color(0xFFF2A93B)
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(root.label, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            root.directory.absolutePath,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun DashboardMetric(value: String, label: String) {
+    Column {
+        Text(value, style = MaterialTheme.typography.titleLarge, color = androidx.compose.ui.graphics.Color.White)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFFB7C9E8))
     }
 }
 
@@ -751,56 +775,81 @@ private fun DrawerContent(
     onToggleTrash: () -> Unit,
     onClearRecent: () -> Unit
 ) {
-    ModalDrawerSheet {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(16.dp))
-            Text("حافظه‌ها", style = MaterialTheme.typography.titleSmall)
+    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth(0.88f)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
+                    .background(Brush.linearGradient(listOf(
+                        androidx.compose.ui.graphics.Color(0xFF10265A),
+                        androidx.compose.ui.graphics.Color(0xFF07132B)
+                    ))).padding(horizontal = 18.dp, vertical = 26.dp)
+            ) {
+                Column {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium,
+                        color = androidx.compose.ui.graphics.Color(0xFFEFF4FF))
+                    Spacer(Modifier.height(4.dp))
+                    Text("مدیریت فایل‌ها، ساده و منظم", style = MaterialTheme.typography.bodySmall,
+                        color = androidx.compose.ui.graphics.Color(0xFFB7C9E8))
+                    Spacer(Modifier.height(18.dp))
+                    Text("${roots.size} حافظه  •  ${favorites.size} نشان  •  ${recent.size} فایل اخیر",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = androidx.compose.ui.graphics.Color(0xFFD8E5FF))
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            Text("حافظه‌ها", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             roots.forEach { root ->
                 TextButton(onClick = { onOpenRoot(root) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Folder, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(root.label)
+                    Spacer(Modifier.width(12.dp))
+                    Text(root.label, maxLines = 1, modifier = Modifier.weight(1f))
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text("نشان‌ها", style = MaterialTheme.typography.titleSmall)
-            favorites.forEach { fav ->
-                TextButton(onClick = { onOpenFavorite(fav) }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.StarBorder, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(fav.label, maxLines = 1)
+            if (favorites.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text("علاقه‌مندی‌ها", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                favorites.forEach { fav ->
+                    TextButton(onClick = { onOpenFavorite(fav) }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.StarBorder, null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(fav.label, maxLines = 1, modifier = Modifier.weight(1f))
+                    }
                 }
             }
             if (recent.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Text("آخرین فایل‌ها", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(10.dp))
+                Text("فایل‌های اخیر", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 recent.take(5).forEach { item ->
                     val file = File(item.path)
                     TextButton(onClick = { onOpenRecent(item.path) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.History, null)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(12.dp))
                         Text(file.name, maxLines = 1, modifier = Modifier.weight(1f))
                     }
                 }
-                TextButton(onClick = onClearRecent) { Text("پاک کردن تاریخچه") }
+                TextButton(onClick = onClearRecent, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Close, null)
+                    Spacer(Modifier.width(12.dp))
+                    Text("پاک کردن تاریخچه")
+                }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             TextButton(onClick = onOpenSaf, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Folder, null)
-                Spacer(Modifier.width(8.dp))
-                Text("پوشه دلخواه (SAF)")
+                Spacer(Modifier.width(12.dp))
+                Text("افزودن پوشه از حافظه")
             }
             TextButton(onClick = onToggleTrash, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Delete, null)
-                Spacer(Modifier.width(8.dp))
-                Text("زباله‌دان")
+                Spacer(Modifier.width(12.dp))
+                Text("سطل زباله")
             }
             TextButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Settings, null)
-                Spacer(Modifier.width(8.dp))
-                Text("تنظیمات و تم")
+                Spacer(Modifier.width(12.dp))
+                Text("تنظیمات")
             }
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

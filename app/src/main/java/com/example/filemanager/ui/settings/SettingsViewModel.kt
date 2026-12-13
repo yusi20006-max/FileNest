@@ -12,7 +12,7 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class ViewMode { LIST, GRID }
 
 data class SettingsUiState(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val viewMode: ViewMode = ViewMode.LIST
 )
 
@@ -21,8 +21,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _state = MutableStateFlow(
         SettingsUiState(
-            themeMode = runCatching { ThemeMode.valueOf(prefs.getString("theme", ThemeMode.SYSTEM.name)!!) }
-                .getOrDefault(ThemeMode.SYSTEM),
+            themeMode = runCatching { ThemeMode.valueOf(prefs.getString("theme", ThemeMode.DARK.name)!!) }
+                .getOrDefault(ThemeMode.DARK),
             viewMode = runCatching { ViewMode.valueOf(prefs.getString("view", ViewMode.LIST.name)!!) }
                 .getOrDefault(ViewMode.LIST)
         )
