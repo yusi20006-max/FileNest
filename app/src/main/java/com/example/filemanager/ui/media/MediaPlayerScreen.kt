@@ -135,8 +135,8 @@ fun MediaPlayerScreen(path: String, onBack: () -> Unit) {
 
     fun toggleShuffle() {
         val player = controller ?: return
-        player.shuffleModeEnabled = !player.shuffleEnabled
-        shuffleEnabled = player.shuffleEnabled
+        player.shuffleModeEnabled = !player.shuffleModeEnabled
+        shuffleEnabled = player.shuffleModeEnabled
     }
 
     LaunchedEffect(controller, speedIndex) {
