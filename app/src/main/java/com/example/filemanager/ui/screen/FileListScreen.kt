@@ -709,7 +709,7 @@ private fun RootPanel(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(8.dp)
         ) {
-            androidx.compose.foundation.lazy.grid.items(roots) { root ->
+            items(roots) { root ->
                 Card(
                     onClick = { onOpenRoot(root) },
                     modifier = Modifier.padding(10.dp)
