@@ -1,0 +1,54 @@
+name: Import FileNest archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: filenest-archive-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate and extract archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f FileNest.zip
+          if unzip -Z1 FileNest.zip | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+            echo "Unsafe archive path detected."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/filenest-import"
+          unzip -q FileNest.zip -d "$RUNNER_TEMP/filenest-import"
+          test -d "$RUNNER_TEMP/filenest-import/FileNest"
+          test -f "$RUNNER_TEMP/filenest-import/FileNest/README.md"
+          rsync -a --exclude='.git' "$RUNNER_TEMP/filenest-import/FileNest/" ./
+          rm -f FileNest.zip
+          echo "Imported file count:"
+          find . -type f -not -path './.git/*' | wc -l
+          echo "Top-level files:"
+          find . -maxdepth 2 -type f -not -path './.git/*' | sort
+
+      - name: Commit imported project to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No project changes to commit."
+            exit 1
+          fi
+          git commit -m "Import FileNest Android project"
+          git push origin HEAD:main
