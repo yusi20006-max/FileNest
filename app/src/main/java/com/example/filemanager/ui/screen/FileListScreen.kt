@@ -13,14 +13,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
@@ -81,7 +82,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -527,6 +527,7 @@ private fun SelectionTopBar(
     vm: FileManagerViewModel,
     openDialog: (DialogKind) -> Unit
 ) {
+    val context = LocalContext.current
     val encrypted = selectedPath?.let { ZipUtils.isEncrypted(File(it)) } == true
     TopAppBar(
         navigationIcon = {
@@ -558,7 +559,7 @@ private fun SelectionTopBar(
                     Icon(Icons.Default.Edit, "تغییر نام گروهی")
                 }
             }
-            IconButton(onClick = { vm.shareSelected(LocalContext.current) }) {
+            IconButton(onClick = { vm.shareSelected(context) }) {
                 Icon(Icons.Default.Share, "اشتراک‌گذاری")
             }
             IconButton(onClick = { openDialog(DialogKind.DELETE) }) {
@@ -1078,7 +1079,7 @@ private fun BatchRenameDialog(onConfirm: (String, Int) -> Unit, onDismiss: () ->
                     value = start,
                     onValueChange = { start = it.filter(Char::isDigit) },
                     singleLine = true,
-                    keyboardOptions = androidx.compose.ui.text.input.KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
                     ),
                     placeholder = { Text("شمارش از") }
