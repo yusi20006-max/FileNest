@@ -26,7 +26,7 @@ object ZipUtils {
                 if (!password.isNullOrEmpty()) {
                     encryptionMethod = EncryptionMethod.AES
                     aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
-                    isEncryptFiles = true
+                    setEncryptFiles(true)
                 }
             }
             val files = sources.filter { it.isFile }
