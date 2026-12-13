@@ -4,6 +4,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.model.ZipParameters
+import net.lingala.zip4j.model.enums.AesKeyStrength
+import net.lingala.zip4j.model.enums.CompressionLevel
 import net.lingala.zip4j.model.enums.EncryptionMethod
 import java.io.File
 
@@ -20,15 +22,20 @@ object ZipUtils {
             destDir.mkdirs()
             val out = File(destDir, archiveName)
             val parameters = ZipParameters().apply {
-                compressionLevel = 5
+                compressionLevel = CompressionLevel.NORMAL
                 if (!password.isNullOrEmpty()) {
-                    encryptionMethod = EncryptionMethod.AES_STRENGTH_256
-                    setPassword(password.toCharArray())
+                    encryptionMethod = EncryptionMethod.AES
+                    aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
+                    setEncryptFiles(true)
                 }
             }
             val files = sources.filter { it.isFile }
             val folders = sources.filter { it.isDirectory }
-            val archive = ZipFile(out)
+            val archive = if (!password.isNullOrEmpty()) {
+                ZipFile(out, password.toCharArray())
+            } else {
+                ZipFile(out)
+            }
             if (files.isNotEmpty()) archive.addFiles(files, parameters)
             folders.forEach { archive.addFolder(it, parameters) }
             onProgress(sources.size, sources.size.coerceAtLeast(1))

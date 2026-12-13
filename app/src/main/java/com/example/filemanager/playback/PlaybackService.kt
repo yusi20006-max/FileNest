@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -16,6 +17,7 @@ import com.example.filemanager.MainActivity
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
 
     private companion object {
@@ -47,7 +49,7 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE
         )
 
-        val callback = object : MediaSession.Callback() {
+        val callback = object : MediaSession.Callback {
             override fun onConnect(
                 session: MediaSession,
                 controller: MediaSession.ControllerInfo
@@ -77,9 +79,9 @@ class PlaybackService : MediaSessionService() {
                         }
                     }
                     ACTION_SHUFFLE -> {
-                        session.player.shuffleEnabled = !session.player.shuffleEnabled
+                        session.player.shuffleModeEnabled = !session.player.shuffleModeEnabled
                     }
-                    else -> return super.onCustomCommand(session, controller, customCommand, args)
+                    else -> return super<MediaSession.Callback>.onCustomCommand(session, controller, customCommand, args)
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
@@ -97,7 +99,7 @@ class PlaybackService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(openApp)
             .setCallback(callback)
-            .setMediaButtonPreferences(listOf(repeatButton, shuffleButton))
+            .setCustomLayout(listOf(repeatButton, shuffleButton))
             .build()
     }
 

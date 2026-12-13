@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.filemanager.ui.about
 
 import android.content.Intent
@@ -95,7 +97,6 @@ fun AboutScreen(onBack: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Card(
-                Modifier.fillMaxWidth(),
                 onClick = {
                     runCatching {
                         context.startActivity(
@@ -104,7 +105,8 @@ fun AboutScreen(onBack: () -> Unit) {
                     }.onFailure {
                         Toast.makeText(context, "مرورگری برای باز کردن لینک یافت نشد", Toast.LENGTH_SHORT).show()
                     }
-                }
+                },
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     Modifier.padding(16.dp),

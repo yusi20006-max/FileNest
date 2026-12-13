@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.filemanager.ui.media
 
 import android.content.ComponentName
@@ -31,6 +33,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,7 +89,7 @@ fun MediaPlayerScreen(path: String, onBack: () -> Unit) {
     DisposableEffect(controllerFuture, controllerListener, executor) {
         controllerFuture.addListener(controllerListener, executor)
         // The ExoPlayer and session live in PlaybackService; this screen only removes its connection listener.
-        onDispose { controllerFuture.removeListener(controllerListener) }
+        onDispose { MediaController.releaseFuture(controllerFuture) }
     }
 
     val mediaItems = remember(playlist) {
@@ -101,7 +104,7 @@ fun MediaPlayerScreen(path: String, onBack: () -> Unit) {
                 .setArtworkUri(coverUri)
                 .build()
             MediaItem.fromUri(uri).buildUpon()
-                .setMetadata(metadata)
+                .setMediaMetadata(metadata)
                 .build()
         }
     }
@@ -134,8 +137,8 @@ fun MediaPlayerScreen(path: String, onBack: () -> Unit) {
 
     fun toggleShuffle() {
         val player = controller ?: return
-        player.shuffleEnabled = !player.shuffleEnabled
-        shuffleEnabled = player.shuffleEnabled
+        player.shuffleModeEnabled = !player.shuffleModeEnabled
+        shuffleEnabled = player.shuffleModeEnabled
     }
 
     LaunchedEffect(controller, speedIndex) {
@@ -158,7 +161,7 @@ fun MediaPlayerScreen(path: String, onBack: () -> Unit) {
             playing = controller?.isPlaying == true
             currentIndex = controller?.currentMediaItemIndex?.coerceIn(0, playlist.lastIndex) ?: startIndex
             repeatMode = controller?.repeatMode ?: Player.REPEAT_MODE_OFF
-            shuffleEnabled = controller?.shuffleEnabled == true
+            shuffleEnabled = controller?.shuffleModeEnabled == true
         }
     }
 

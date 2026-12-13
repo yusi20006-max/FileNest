@@ -8,9 +8,15 @@ object BatchRenamer {
 
     fun plan(items: List<File>, pattern: String, start: Int = 1, digits: Int = 2): List<RenamePlan> {
         val template = pattern.trim().ifEmpty { "file_#" }
+        val hasNumberPlaceholder = "#" in template
         return items.mapIndexed { index, source ->
-            val number = (start + index).toString().padStart(digits.coerceAtLeast(1), '0')
-            val base = if ("#" in template) template.replace("#", number) else "${template}_$number"
+            val rawNumber = (start + index).toString()
+            val number = if (hasNumberPlaceholder) {
+                rawNumber.padStart(digits.coerceAtLeast(1), '0')
+            } else {
+                rawNumber
+            }
+            val base = if (hasNumberPlaceholder) template.replace("#", number) else "${template}_$number"
             val extension = source.extension.let { ext -> if (source.isDirectory || ext.isEmpty()) "" else ".$ext" }
             val targetName = if (extension.isNotEmpty() && !base.lowercase().endsWith(extension.lowercase())) {
                 base + extension
