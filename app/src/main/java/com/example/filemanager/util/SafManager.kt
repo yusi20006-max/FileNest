@@ -18,7 +18,7 @@ object SafManager {
 
     fun addRoot(context: Context, uri: Uri) {
         runCatching {
-            context.contentResolver.persistableUriPermission(
+            context.contentResolver.takePersistableUriPermission(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             )
