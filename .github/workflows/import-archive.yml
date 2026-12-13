@@ -32,7 +32,7 @@ jobs:
           unzip -q FileNest.zip -d "$RUNNER_TEMP/filenest-import"
           test -d "$RUNNER_TEMP/filenest-import/FileNest"
           test -f "$RUNNER_TEMP/filenest-import/FileNest/README.md"
-          rsync -a --exclude='.git' "$RUNNER_TEMP/filenest-import/FileNest/" ./
+          rsync -a --exclude='.git' --exclude='.github' "$RUNNER_TEMP/filenest-import/FileNest/" ./
           rm -f FileNest.zip
           echo "Imported file count:"
           find . -type f -not -path './.git/*' | wc -l
