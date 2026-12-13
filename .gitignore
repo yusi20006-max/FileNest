@@ -1,0 +1,24 @@
+# Built files
+build/
+*.apk
+*.ap_
+*.aab
+
+# Local config
+local.properties
+.gradle/
+
+# Android Studio
+.idea/
+*.iml
+captures/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keystores (never commit)
+*.jks
+*.keystore
+keystore.properties
+signing/

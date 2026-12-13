@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FileNest</string>
+    <string name="tagline">مرور، مدیریت و پخش رسانه در یک اپ</string>
+    <string name="new_folder">پوشه جدید</string>
+    <string name="rename">تغییر نام</string>
+    <string name="delete">حذف</string>
+    <string name="copy">کپی</string>
+    <string name="cut">برش</string>
+    <string name="paste">چسباندن</string>
+    <string name="share">اشتراک‌گذاری</string>
+    <string name="open">باز کردن</string>
+    <string name="search_hint">جستجو در نام فایل…</string>
+    <string name="download_from_url">دانلود از لینک</string>
+    <string name="empty_folder">این پوشه خالی است</string>
+    <string name="confirm_delete_title">حذف موارد انتخاب‌شده؟</string>
+    <string name="confirm_delete_message">این عمل قابل بازگشت نیست.</string>
+    <string name="cancel">انصراف</string>
+    <string name="ok">تأیید</string>
+    <string name="folder_name">نام پوشه</string>
+    <string name="new_name">نام جدید</string>
+    <string name="url_hint">https://example.com/file.bin</string>
+    <string name="preview_not_supported">پیش‌نمایش درون‌برنامه‌ای پشتیبانی نمی‌شود</string>
+</resources>
