@@ -34,29 +34,7 @@ Kotlin 1.9.24 · Jetpack Compose (BOM 2024.06.00) · Material3 · Navigation Com
 - صفحه‌ی تنظیمات ← «درباره FileNest» نام برنامه، نسخه، کد نسخه، معرفی کوتاه و آدرس مخزن را نشان می‌دهد
 - فایل `CHANGELOG.md` فهرست تغییرات هر نسخه را نگه می‌دارد
 
-## ساخت Debug APK با GitHub Actions
-
-1. یک ریپوی **خالی** روی github.com بساز (بدون README).
-2. Personal Access Token بساز: Settings → Developer settings → Tokens (classic) → scope: `repo`.
-3. در ریشه‌ی پروژه:
-
-```bash
-git init
-git add .
-git commit -m "Android file manager"
-git branch -M main
-git remote add origin https://<TOKEN>@github.com/yusi20006-max/FileNest.git
-git push -u origin main
-```
-
-4. در زبانه‌ی **Actions**، workflow «Build Android APK» اجرا می‌شود؛ از بخش **Artifacts** فایل `filenest-debug-apk` را دانلود کن و `app-debug.apk` را روی گوشی نصب کن.
-5. هر push جدید، APK تازه می‌سازد.
-
-> به‌جای توکن در URL می‌توانی `gh auth login` را هم استفاده کنی.
-
-## ساخت نسخه Release امضاشده
-
-فایل [RELEASE.md](./RELEASE.md) قدم‌به‌قدم توضیح داده است: ساخت keystore، چهار GitHub Secret، و push تگ `v1.0.0` برای اجرای workflow «Build Release APK».
+## 
 
 ## اجرای محلی (اختیاری)
 
